@@ -3,6 +3,9 @@ package pe.edu.unsch.apiestudiantes.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name = "estudiantes")
@@ -25,6 +28,19 @@ public class Estudiante {
 
     @NotBlank(message = "La carrera es obligatoria")
     private String carrera;
+
+    @NotBlank(message = "El código universitario es obligatorio")
+    @Column(unique = true)
+    private String codigoUniversitario;
+
+    @NotNull(message = "El ciclo académico es obligatorio")
+    @Min(value = 1, message = "El ciclo mínimo es 1")
+    @Max(value = 10, message = "El ciclo máximo es 10")
+    private Integer ciclo;
+
+    @NotNull(message = "El estado es obligatorio")
+    @Enumerated(EnumType.STRING)
+    private EstadoEstudiante estado;
 
     public Estudiante() {
     }
@@ -50,4 +66,14 @@ public class Estudiante {
 
     public String getCarrera() { return carrera; }
     public void setCarrera(String carrera) { this.carrera = carrera; }
+
+    public String getCodigoUniversitario() { return codigoUniversitario; }
+    public void setCodigoUniversitario(String codigoUniversitario) { this.codigoUniversitario = codigoUniversitario; }
+
+    public Integer getCiclo() { return ciclo; }
+    public void setCiclo(Integer ciclo) { this.ciclo = ciclo; }
+
+    public EstadoEstudiante getEstado() { return estado; }
+    public void setEstado(EstadoEstudiante estado) { this.estado = estado; }
+
 }

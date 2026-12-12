@@ -38,6 +38,9 @@ public class EstudianteService {
         estudiante.setApellidos(datos.getApellidos());
         estudiante.setCorreo(datos.getCorreo());
         estudiante.setCarrera(datos.getCarrera());
+        estudiante.setCodigoUniversitario(datos.getCodigoUniversitario());
+        estudiante.setCiclo(datos.getCiclo());
+        estudiante.setEstado(datos.getEstado());
         return repository.save(estudiante);
     }
 
