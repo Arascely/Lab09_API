@@ -24,11 +24,12 @@ La API REST administra la información de los estudiantes de una institución un
 
 | Operación | Estado | Observación |
 | --- | --- | --- |
-| Registrar estudiante | Cumple | Responde `201 Created` y genera el `id` automáticamente. Las validaciones `@NotBlank` y `@Email` devuelven `400 Bad Request` ante datos inválidos. Un correo duplicado devuelve `500`, cuando debería devolver `409 Conflict`. |
-| Listar estudiantes | Cumple | Responde `200 OK` con la lista de estudiantes registrados. |
-| Buscar por identificador | Parcial | Responde `200 OK` si el estudiante existe. Si no existe, la `RuntimeException` no se controla y la API devuelve `500` en lugar de `404 Not Found`. |
-| Actualizar estudiante | Cumple | Responde `200 OK` con los datos actualizados y aplica las mismas validaciones del registro. |
-| Eliminar estudiante | Cumple | Responde `204 No Content` sin cuerpo de respuesta. |
+| Registrar estudiante | Cumple | Responde `201 Created`. Los datos inválidos devuelven `400` con el detalle de cada campo y los duplicados de correo o código devuelven `409 Conflict`. |
+| Listar estudiantes | Cumple | Responde `200 OK` con la lista de estudiantes. |
+| Buscar por identificador | Cumple | Responde `200 OK`; si no existe devuelve `404 Not Found` y si el ID no es numérico devuelve `400`. |
+| Buscar por carrera | Cumple | Responde `200 OK` con los estudiantes de la carrera indicada, sin distinguir mayúsculas. |
+| Actualizar estudiante | Cumple | Responde `200 OK` y aplica las mismas validaciones del registro. |
+| Eliminar estudiante | Cumple | Responde `204 No Content`; si no existe devuelve `404`. |
 
 ## III. TECNOLOGÍAS UTILIZADAS
 
@@ -54,8 +55,13 @@ pe.edu.unsch.apiestudiantes
 │   └── EstudianteService.java       → Contiene la lógica de negocio
 ├── repository
 │   └── EstudianteRepository.java    → Acceso a datos mediante JpaRepository
-└── model
-    └── Estudiante.java              → Entidad JPA con validaciones
+├── model
+│   ├── Estudiante.java              → Entidad JPA con validaciones
+│   └── EstadoEstudiante.java        → Enum ACTIVO / INACTIVO
+└── exception
+    ├── GlobalExceptionHandler.java  → Manejo global de errores (@RestControllerAdvice)
+    ├── RecursoNoEncontradoException.java
+    └── ErrorResponse.java           → Formato estándar de respuesta de error
 ```
 
 Flujo de una solicitud: `Cliente → Controller → Service → Repository → H2`
@@ -79,13 +85,14 @@ Credenciales de la consola H2: JDBC URL `jdbc:h2:mem:estudiantesdb`, usuario `sa
 
 ## VI. ENDPOINTS IMPLEMENTADOS
 
-| Método HTTP | Endpoint | Operación | Código esperado |
-| --- | --- | --- | --- |
-| POST | `/api/v1/estudiantes` | Registrar | `201 Created` |
-| GET | `/api/v1/estudiantes` | Listar | `200 OK` |
-| GET | `/api/v1/estudiantes/{id}` | Buscar | `200 OK` |
-| PUT | `/api/v1/estudiantes/{id}` | Actualizar | `200 OK` |
-| DELETE | `/api/v1/estudiantes/{id}` | Eliminar | `204 No Content` |
+| Operación | Estado | Observación |
+| --- | --- | --- |
+| Registrar estudiante | Cumple | Responde `201 Created`. Los datos inválidos devuelven `400` con el detalle de cada campo y los duplicados de correo o código devuelven `409 Conflict`. |
+| Listar estudiantes | Cumple | Responde `200 OK` con la lista de estudiantes. |
+| Buscar por identificador | Cumple | Responde `200 OK`; si no existe devuelve `404 Not Found` y si el ID no es numérico devuelve `400`. |
+| Buscar por carrera | Cumple | Responde `200 OK` con los estudiantes de la carrera indicada, sin distinguir mayúsculas. |
+| Actualizar estudiante | Cumple | Responde `200 OK` y aplica las mismas validaciones del registro. |
+| Eliminar estudiante | Cumple | Responde `204 No Content`; si no existe devuelve `404`. |
 
 ### Ejemplo de cuerpo JSON (POST / PUT)
 
@@ -94,7 +101,10 @@ Credenciales de la consola H2: JDBC URL `jdbc:h2:mem:estudiantesdb`, usuario `sa
   "nombres": "Juan Carlos",
   "apellidos": "Perez Gomez",
   "correo": "juan.perez@unsch.edu.pe",
-  "carrera": "Ingenieria de Sistemas"
+  "carrera": "Ingenieria de Sistemas",
+  "codigoUniversitario": "27200123",
+  "ciclo": 8,
+  "estado": "ACTIVO"
 }
 ```
 Este usuario creado fue paso por todas las pruebas, además de que en src/postman/API REST - Gestión de Estudiantes.postman_collection se esta guardando todos los JSON como prueba de que se ejecuto el trabajo.
@@ -104,3 +114,4 @@ Este usuario creado fue paso por todas las pruebas, además de que en src/postma
 - En Spring Boot 4 la consola H2 es un módulo independiente, por lo que se agregó la dependencia `spring-boot-h2console`.
 - El starter `spring-boot-starter-web` aparece como obsoleto porque en Spring Boot 4 se renombró a `spring-boot-starter-webmvc`. Se mantiene por indicación de la guía y funciona igual.
 - La documentación detallada de decisiones y pruebas se encuentra en la carpeta `docs/`.
+- Se implementó un manejo global de excepciones con `@RestControllerAdvice`, que reemplaza las respuestas `500` no controladas por códigos adecuados (`400`, `404`, `409`) con mensajes comprensibles.
