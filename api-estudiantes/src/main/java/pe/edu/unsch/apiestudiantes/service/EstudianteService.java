@@ -3,6 +3,7 @@ package pe.edu.unsch.apiestudiantes.service;
 import org.springframework.stereotype.Service;
 import pe.edu.unsch.apiestudiantes.model.Estudiante;
 import pe.edu.unsch.apiestudiantes.repository.EstudianteRepository;
+import pe.edu.unsch.apiestudiantes.exception.RecursoNoEncontradoException;
 
 import java.util.List;
 
@@ -28,7 +29,8 @@ public class EstudianteService {
     // Buscar estudiante por ID
     public Estudiante buscarPorId(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Estudiante no encontrado con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "Estudiante no encontrado con ID: " + id));
     }
 
     // Buscar estudiantes por carrera
