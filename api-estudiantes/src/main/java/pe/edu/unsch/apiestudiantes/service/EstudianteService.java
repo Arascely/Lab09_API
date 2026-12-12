@@ -31,6 +31,11 @@ public class EstudianteService {
                 .orElseThrow(() -> new RuntimeException("Estudiante no encontrado con ID: " + id));
     }
 
+    // Buscar estudiantes por carrera
+    public List<Estudiante> buscarPorCarrera(String carrera) {
+        return repository.findByCarreraIgnoreCase(carrera);
+    }
+
     // Actualizar estudiante
     public Estudiante actualizar(Long id, Estudiante datos) {
         Estudiante estudiante = buscarPorId(id);
@@ -49,4 +54,5 @@ public class EstudianteService {
         Estudiante estudiante = buscarPorId(id);
         repository.delete(estudiante);
     }
+
 }

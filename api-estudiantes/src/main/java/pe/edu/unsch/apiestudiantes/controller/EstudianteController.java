@@ -45,6 +45,12 @@ public class EstudianteController {
         return ResponseEntity.ok(service.actualizar(id, estudiante));
     }
 
+    // GET: Buscar estudiantes por carrera
+    @GetMapping("/carrera/{carrera}")
+    public ResponseEntity<List<Estudiante>> buscarPorCarrera(@PathVariable String carrera) {
+        return ResponseEntity.ok(service.buscarPorCarrera(carrera));
+    }
+
     // DELETE: Eliminar estudiante
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
